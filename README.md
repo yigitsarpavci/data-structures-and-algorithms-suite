@@ -1,14 +1,10 @@
-# Advanced Data Structures & Algorithms Suite
+# Data Structures & Algorithms Suite
 
-[![Security: CodeQL | Dependabot](https://img.shields.io/badge/Security-CodeQL%20%7C%20Dependabot%20%7C%20Secret%20scanning-success?logo=github)](https://github.com/yigitsarpavci/data-structures-and-algorithms-suite/security)
 [![CI](https://github.com/yigitsarpavci/data-structures-and-algorithms-suite/actions/workflows/ci.yml/badge.svg)](https://github.com/yigitsarpavci/data-structures-and-algorithms-suite/actions/workflows/ci.yml)
+[![Security: CodeQL](https://img.shields.io/badge/security-CodeQL%20%7C%20Dependabot-success?logo=github)](https://github.com/yigitsarpavci/data-structures-and-algorithms-suite/security)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Language: Java](https://img.shields.io/badge/Language-Java%2017-ED8B00?logo=openjdk&logoColor=white)](#suite-overview)
-[![Language: Python](https://img.shields.io/badge/Language-Python%203-3776AB?logo=python&logoColor=white)](#suite-overview)
-[![Algorithms](https://img.shields.io/badge/Algorithms-Tarjan%20%7C%20Max--Heap%20%7C%20AST-007396)](#module-details)
-[![Complexity](https://img.shields.io/badge/Complexity-O(V%2BE)%20%7C%20O(log%20N)%20%7C%20%CE%98(n%C2%B2)-brightgreen)](#suite-overview)
 
-A curated suite of core computer science and computational theory implementations in **Java 17** and **Python 3**, focusing on graph topology decomposition, dynamic priority allocation engines, recursive Abstract Syntax Tree (AST) evaluation, and closed-form asymptotic/probabilistic complexity analysis.
+Four algorithm projects in Java 17 and Python 3: Tarjan's strongly connected components on a network graph in O(V+E), a marketplace matching simulation on indexed max-heaps with O(log N) updates, an AST interpreter for a small functional language with switchable lexical and dynamic scoping, and closed-form and probabilistic complexity bounds checked against exhaustive operation counts.
 
 ---
 
@@ -53,7 +49,7 @@ python3 04-asymptotic-complexity-analyzer/complexity_analyzer.py --verify
 - **Implementation:**
   - Implements recursive Abstract Syntax Tree (AST) evaluation with strict coordinate-based runtime error diagnostics.
   - Features toggleable lexical (static) and dynamic scoping resolution via isolated environment chains.
-  - Includes recursion depth guards, comprehensive test suites, and zero external runtime dependencies.
+  - Includes recursion depth guards, test suites, and zero external runtime dependencies.
 
 ### 4. Asymptotic Complexity Analyzer (`04-asymptotic-complexity-analyzer`)
 - **Problem Statement:** Derive and empirically verify exact best-case, worst-case, and average-case complexity bounds for a multi-branch string-processing algorithm with state-dependent nested loops.
