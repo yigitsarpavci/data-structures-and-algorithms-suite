@@ -1,0 +1,391 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{fontspec}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!60!black,
+    urlcolor=blue!60!black
+}
+
+\lstset{
+    basicstyle=\ttfamily\footnotesize,
+    breaklines=true,
+    breakatwhitespace=true,
+    frame=single,
+    backgroundcolor=\color{gray!8},
+    rulecolor=\color{gray!40},
+    columns=flexible
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{CMPE 300 -- Project 2: MPI-Based Parallel Genome Analysis}
+\rhead{\thepage}
+
+\title{
+    \textbf{CMPE 300: Analysis of Algorithms} \\
+    \large Project 2: MPI-Based Parallel Genome Analysis Algorithm
+}
+\author{
+    Yiğit Sarp Avcı \and
+    Mehmet Doğukan Sungu
+}
+\date{December 2026}
+
+\begin{document}
+\emergencystretch=3em
+
+\maketitle
+\thispagestyle{empty}
+
+\section{Program Description}
+
+\subsection{General Structure}
+
+The whole project is a single file, \texttt{genom\_analyzer.py}, written with \texttt{mpi4py} on top of OpenMPI. The file has three layers:
+\begin{enumerate}[noitemsep]
+    \item plain Python functions that do the actual genome analysis (reading files, cleaning a sequence, counting motif matches, updating TMF and SP),
+    \item three reusable pipeline stage functions (Preprocessor, Matcher, Aggregator) shared by Patterns \#2 and \#3,
+    \item one function per communication pattern (\texttt{run\_pattern\_1/2/3}) that decides which rank does what and who talks to whom.
+\end{enumerate}
+Keeping the analysis code separate from the MPI code was useful: the analysis functions can be tested without MPI at all, and every pattern calls exactly the same functions, so if the three patterns ever disagreed the bug would have to be in the communication part.
+
+For communication we only use what the specification allows: \texttt{comm.Get\_rank()}, \texttt{comm.Get\_size()}, \texttt{comm.send(...)} (\texttt{MPI\_Send}), \texttt{comm.recv(...)} (\texttt{MPI\_Recv}) and \texttt{MPI.Status()}, together with the \texttt{MPI.ANY\_SOURCE} and \texttt{MPI.ANY\_TAG} wildcards. There are no collective calls (\texttt{bcast}, \texttt{scatter}, \texttt{gather}, \texttt{reduce}, \texttt{barrier}) and no non-blocking calls (\texttt{isend}, \texttt{irecv}) in the program. Even the motif list, which every worker needs, is sent to each worker one by one with \texttt{comm.send}.
+
+The command line is parsed with \texttt{argparse}. \texttt{--seq}, \texttt{--motifs} and \texttt{--pattern} are all required, and \texttt{--pattern} only accepts \texttt{1}, \texttt{2} or \texttt{3}. After parsing, every rank checks the process count:
+\begin{itemize}[noitemsep]
+    \item Pattern \#1 needs $P \ge 3$ (one Manager and at least two Workers),
+    \item Pattern \#2 needs exactly $P = 4$ (one Manager and three pipeline stages),
+    \item Pattern \#3 needs $P = 1 + 3i$ with $i \ge 2$ (one Manager and at least two pipelines).
+\end{itemize}
+The check is done by every rank independently, before any message is sent, so on a wrong \texttt{-n} all ranks stop together and nobody is left waiting in a \texttt{recv}. Rank 0 prints an error message to \texttt{stderr} and all ranks exit with status 1. Because the exit status is non-zero, \texttt{mpiexec} also prints its own short notice saying that a process returned a non-zero exit code; this is expected and is not a crash.
+
+Messages are told apart by four tags:
+\begin{itemize}[noitemsep]
+    \item \texttt{TAG\_CONFIG} (10): set-up data from the Manager (the motif list, or just the number of motifs $M$),
+    \item \texttt{TAG\_TASK} (20): actual work (one raw sequence, a packet of sequences, or a packet of fingerprint vectors),
+    \item \texttt{TAG\_RESULT} (30): results going back to the Manager (one fingerprint vector, or a \texttt{(TMF, SP)} pair),
+    \item \texttt{TAG\_STOP} (40): ``no more data will come''.
+\end{itemize}
+Receivers that can get either work or a stop signal call \texttt{recv} with \texttt{tag=MPI.ANY\_TAG} and then look at \texttt{status.Get\_tag()} to decide what to do.
+
+\subsection{The Analysis Itself}
+
+Only Rank 0 reads the input files. Every non-empty line of \texttt{sequences.txt} is split once on whitespace (\texttt{split(maxsplit=1)}); the first part is the organism ID and is thrown away, and the rest is the raw DNA string. Motifs are read line by line, stripped and upper-cased, and their order is never changed, because the output must follow the order of \texttt{motifs.txt}.
+
+For every sequence the program does three steps:
+\begin{enumerate}[noitemsep]
+    \item \textbf{Preprocessing} (\texttt{preprocess\_sequence}): the string is upper-cased and only the characters \texttt{A}, \texttt{C}, \texttt{G}, \texttt{T} are kept. This removes spaces, \texttt{-}, \texttt{!}, \texttt{*} and any other punctuation, as well as unknown bases like \texttt{N} and \texttt{X}. Filtering by ``keep only valid bases'' instead of ``remove known bad characters'' means we do not have to list every possible junk character.
+    \item \textbf{Motif matching} (\texttt{count\_motif\_matches}, \texttt{compute\_fingerprint\_vector}): for a motif $Y$ of length $L$ and a clean sequence $S$, a window of length $L$ slides over $S$ one position at a time, giving $|S| - L + 1$ windows. For each window $X$ we count mismatches $d_H(X, Y) = \sum_{r=0}^{L-1} \mathbb{I}(X[r] \neq Y[r])$ and stop comparing as soon as the count reaches 2, since the window can no longer match. A window is counted if $d_H(X, Y) \le 1$. Doing this for all $M$ motifs gives the fingerprint vector $\mathbf{V}_i$ of the organism. If a sequence is shorter than the motif, its count is simply 0.
+    \item \textbf{Aggregation} (\texttt{accumulate\_fingerprint}): each fingerprint vector is added into two running vectors,
+    \[
+        \text{TMF}[j] = \sum_{i=1}^{N} \mathbf{V}_i[j], \qquad
+        \text{SP}[j] = \sum_{i=1}^{N} \mathbb{I}(\mathbf{V}_i[j] > 0).
+    \]
+    Both are plain sums over organisms, so partial results computed on different groups of organisms can later be merged by simple element-wise addition. Pattern \#3 relies on this.
+\end{enumerate}
+At the end Rank 0 prints the TMF block, an empty line and the SP block, in the format given in the specification.
+
+We checked the matching code by hand on the examples in the specification: \texttt{"ATGCTA"} with motif \texttt{"ATGA"} gives 1 match, and the four example organisms (\texttt{ORG\_01}--\texttt{ORG\_04}) give the same counts with all three patterns as with a simple sequential script.
+
+\subsection{Pattern \#1: Dynamic Task Pool}
+
+Rank 0 is the scheduler and Ranks $1, \dots, P-1$ are identical workers (\texttt{run\_pattern\_1}).
+\begin{enumerate}[noitemsep]
+    \item The Manager sends the motif list to every worker (\texttt{TAG\_CONFIG}).
+    \item It then sends one raw sequence to each worker (\texttt{TAG\_TASK}). If there are fewer sequences than workers, the extra workers get \texttt{TAG\_STOP} right away.
+    \item In the main loop the Manager waits for a result from \emph{any} worker by calling \texttt{recv} with \texttt{source=MPI.ANY\_SOURCE}, \texttt{tag=TAG\_RESULT} and a \texttt{status} object. \texttt{status.Get\_source()} tells which worker just finished. The Manager adds the fingerprint vector to TMF and SP and sends that same worker the next sequence from the pool. If the pool is empty, it sends \texttt{TAG\_STOP} instead and decreases the number of active workers. The loop ends when no worker is active.
+    \item A worker keeps calling \texttt{recv} with \texttt{source=0}, \texttt{tag=MPI.ANY\_TAG} and a \texttt{status} object. On \texttt{TAG\_STOP} it exits; otherwise it cleans the sequence, computes its fingerprint vector and sends the vector back to Rank 0.
+\end{enumerate}
+Since a new sequence is given out only when a worker reports back, a worker that got a long sequence simply takes fewer sequences in total. In the sample data the clean sequences range from 350 to 771 bases, so this matters: with a fixed split some workers would finish early and wait. Every worker receives exactly one \texttt{TAG\_STOP}, either at the start or right after its last result, so all workers end.
+
+\subsection{Pattern \#2: 3-Stage Linear Pipeline}
+
+Exactly four ranks are used (\texttt{run\_pattern\_2}):
+\begin{itemize}[noitemsep]
+    \item \textbf{Rank 0 (Manager)} sends the motif list to Rank 2 and only the number of motifs to Rank 3, since the Aggregator never needs the motifs themselves. It cuts the sequences into packets with \texttt{split\_into\_chunks()} using the divisor $D = 10$ (inside the allowed range $[5, 15]$): the packet size is $\lceil N / 10 \rceil$, which gives 10 packets of 12 sequences for $N = 120$. The packets are sent one after another to Rank 1, followed by \texttt{TAG\_STOP}. Then the Manager waits for the final \texttt{(TMF, SP)} from Rank 3 and prints it.
+    \item \textbf{Rank 1 (Preprocessor)} receives a raw packet, cleans every sequence in it and sends the cleaned packet to Rank 2.
+    \item \textbf{Rank 2 (Matcher)} receives a cleaned packet, builds one fingerprint vector per sequence and sends the list of vectors to Rank 3.
+    \item \textbf{Rank 3 (Aggregator)} adds every vector it receives into its TMF and SP vectors. When the stop signal arrives it sends the final \texttt{(TMF, SP)} to Rank 0.
+\end{itemize}
+The stop signal travels down the pipeline: Rank 1 forwards \texttt{TAG\_STOP} to Rank 2 and exits, Rank 2 forwards it to Rank 3 and exits. Because each stage only receives from the previous stage, messages arrive in order, so the stop signal always comes after the last real packet and nothing is lost. While Rank 3 is adding up packet $k$, Rank 2 can already work on packet $k+1$ and Rank 1 on packet $k+2$; this overlap is where the parallelism of this pattern comes from.
+
+\subsection{Pattern \#3: Multiple Independent Parallel Pipelines}
+
+With $P = 1 + 3i$ processes there are $i$ pipelines. Pipeline $p$ ($p = 0, \dots, i-1$) uses
+\[
+    \text{Preprocessor} = 3p + 1, \qquad
+    \text{Matcher} = 3p + 2, \qquad
+    \text{Aggregator} = 3p + 3.
+\]
+A worker with rank $r$ finds its pipeline as $(r-1) \,/\!/\, 3$ and its stage as $(r-1) \bmod 3$, and then runs the same stage function as in Pattern \#2, only with different neighbour ranks. Pipelines never send messages to each other.
+
+The data is split in two steps, both done by the Manager:
+\begin{enumerate}[noitemsep]
+    \item \textbf{Blocks:} \texttt{partition\_into\_blocks()} divides the $N$ sequences into $i$ consecutive blocks of size $N/i$. If $N$ is not divisible by $i$, the first $N \bmod i$ blocks get one extra sequence, so no sequence is lost.
+    \item \textbf{Micro-chunks:} each block is cut again with \texttt{split\_into\_chunks()} and the same divisor $D = 10$. For $N = 120$: with 2 pipelines ($P = 7$) each block has 60 sequences and becomes 10 micro-chunks of 6; with 3 pipelines ($P = 10$) each block has 40 sequences and becomes 10 micro-chunks of 4.
+\end{enumerate}
+The specification says that every stage ``receives a micro-chunk from the previous stage''. For the Preprocessor the previous stage is the Manager, so we let the Manager do both splits and send the micro-chunks of block $p$ only to Pipeline $p$'s Preprocessor. This way every stage, including the first one, handles one micro-chunk at a time.
+
+The Manager sends micro-chunks in round-robin order: chunk 0 of every pipeline, then chunk 1 of every pipeline, and so on. If it sent all chunks of Pipeline 0 first, Pipeline 1 would get nothing until the Manager had finished with Pipeline 0, even though its ranks are idle. After the last chunk, every Preprocessor gets \texttt{TAG\_STOP}, which then travels down its own pipeline as in Pattern \#2. Finally the Manager receives one \texttt{(TMF, SP)} pair from each Aggregator. It uses \texttt{MPI.ANY\_SOURCE} here because the pipelines may finish in any order, and adds the partial vectors element-wise. Adding is correct for SP too, because each organism belongs to exactly one block and is therefore counted by exactly one pipeline.
+
+\subsection{Main Challenges}
+
+\begin{enumerate}
+    \item \textbf{The organism IDs contain valid bases.} An ID like \texttt{ORG\_001} contains a \texttt{G}. If the whole line were cleaned, every sequence would start with an extra \texttt{G}, which can create false matches at the beginning of the sequence. Splitting off the ID before cleaning fixes this.
+    \item \textbf{Ending every process without deadlock.} With only blocking calls, a process waiting in \texttt{recv} for a message that never comes would hang forever. In Pattern \#1 the Manager keeps a counter of active workers and sends exactly one \texttt{TAG\_STOP} to each worker, also to workers that never got a task. In Patterns \#2 and \#3 messages only flow forward (Manager $\rightarrow$ Preprocessor $\rightarrow$ Matcher $\rightarrow$ Aggregator $\rightarrow$ Manager), so there is no cycle of processes waiting for each other. The Manager only starts waiting for results after it has sent all packets and stop signals, and each stage forwards the stop signal before it exits, so every rank sees the end of the stream.
+    \item \textbf{Keeping all pipelines busy in Pattern \#3.} The simplest way to send the data is to send all micro-chunks of Pipeline 0, then all of Pipeline 1, and so on. That gives the correct result, but because \texttt{send} is blocking, the last pipeline would only get its first chunk after the Manager had finished with all the others. Sending the chunks round-robin starts every pipeline almost at the same time.
+    \item \textbf{Inputs that do not divide evenly.} We use ceiling division for the packet size and give the remainder of the block split to the first blocks. We tested $N$ smaller than 10, $N$ not divisible by the number of pipelines, fewer sequences than workers in Pattern \#1, and a sequence shorter than the motifs; all cases gave the same output as the sequential script and no process hung.
+\end{enumerate}
+
+\section{Test Runs and Verification}
+
+All runs below use the provided \texttt{sequences.txt} ($N = 120$ organisms, clean lengths 350--771 bases) and \texttt{motifs.txt} ($M = 8$ motifs of length $L = 6$). We used OpenMPI 5.0.11 and \texttt{mpi4py} 4.1.2 on a MacBook with an Apple M2 chip (8 cores: 4 performance and 4 efficiency). OpenMPI by default refuses to start more processes than there are cores, so for \texttt{-n 10} we added \texttt{--oversubscribe}.
+
+The specification writes the command with \texttt{python}. On our machine Python 3 is installed only as \texttt{python3} and there is no \texttt{python} command, so the commands below use \texttt{python3}. On a system where \texttt{python} is Python 3, the same commands work with \texttt{python}.
+
+\newpage
+\subsection{Pattern \#1 -- Run 1 (\texttt{-n 5}, 4 workers)}
+
+\noindent\textbf{Command:}
+\begin{lstlisting}
+mpiexec -n 5 python3 genom_analyzer.py --seq sequences.txt --motifs motifs.txt --pattern 1
+\end{lstlisting}
+
+\noindent\textbf{Output:}
+\begin{lstlisting}
+Total Motif Frequency (TMF)
+TATAAA: 642
+CGTACG: 771
+GGCCAA: 590
+ATGCAT: 497
+TTAGGG: 619
+CGCGAT: 861
+ACGTAC: 744
+GCTAGC: 627
+
+Sequence Prevalence (SP)
+TATAAA: 118
+CGTACG: 120
+GGCCAA: 114
+ATGCAT: 114
+TTAGGG: 118
+CGCGAT: 120
+ACGTAC: 118
+GCTAGC: 120
+\end{lstlisting}
+
+\subsection{Pattern \#1 -- Run 2 (\texttt{-n 8}, 7 workers)}
+
+\noindent\textbf{Command:}
+\begin{lstlisting}
+mpiexec -n 8 python3 genom_analyzer.py --seq sequences.txt --motifs motifs.txt --pattern 1
+\end{lstlisting}
+
+\noindent\textbf{Output:}
+\begin{lstlisting}
+Total Motif Frequency (TMF)
+TATAAA: 642
+CGTACG: 771
+GGCCAA: 590
+ATGCAT: 497
+TTAGGG: 619
+CGCGAT: 861
+ACGTAC: 744
+GCTAGC: 627
+
+Sequence Prevalence (SP)
+TATAAA: 118
+CGTACG: 120
+GGCCAA: 114
+ATGCAT: 114
+TTAGGG: 118
+CGCGAT: 120
+ACGTAC: 118
+GCTAGC: 120
+\end{lstlisting}
+
+\newpage
+\subsection{Pattern \#2 -- Run (\texttt{-n 4})}
+
+\noindent\textbf{Command:}
+\begin{lstlisting}
+mpiexec -n 4 python3 genom_analyzer.py --seq sequences.txt --motifs motifs.txt --pattern 2
+\end{lstlisting}
+
+\noindent\textbf{Output:}
+\begin{lstlisting}
+Total Motif Frequency (TMF)
+TATAAA: 642
+CGTACG: 771
+GGCCAA: 590
+ATGCAT: 497
+TTAGGG: 619
+CGCGAT: 861
+ACGTAC: 744
+GCTAGC: 627
+
+Sequence Prevalence (SP)
+TATAAA: 118
+CGTACG: 120
+GGCCAA: 114
+ATGCAT: 114
+TTAGGG: 118
+CGCGAT: 120
+ACGTAC: 118
+GCTAGC: 120
+\end{lstlisting}
+
+\subsection{Pattern \#3 -- Run 1 (\texttt{-n 7}, 2 pipelines)}
+
+\noindent\textbf{Command:}
+\begin{lstlisting}
+mpiexec -n 7 python3 genom_analyzer.py --seq sequences.txt --motifs motifs.txt --pattern 3
+\end{lstlisting}
+
+\noindent\textbf{Output:}
+\begin{lstlisting}
+Total Motif Frequency (TMF)
+TATAAA: 642
+CGTACG: 771
+GGCCAA: 590
+ATGCAT: 497
+TTAGGG: 619
+CGCGAT: 861
+ACGTAC: 744
+GCTAGC: 627
+
+Sequence Prevalence (SP)
+TATAAA: 118
+CGTACG: 120
+GGCCAA: 114
+ATGCAT: 114
+TTAGGG: 118
+CGCGAT: 120
+ACGTAC: 118
+GCTAGC: 120
+\end{lstlisting}
+
+\newpage
+\subsection{Pattern \#3 -- Run 2 (\texttt{-n 10}, 3 pipelines)}
+
+\noindent\textbf{Command:}
+\begin{lstlisting}
+mpiexec --oversubscribe -n 10 python3 genom_analyzer.py --seq sequences.txt --motifs motifs.txt --pattern 3
+\end{lstlisting}
+
+\noindent\textbf{Output:}
+\begin{lstlisting}
+Total Motif Frequency (TMF)
+TATAAA: 642
+CGTACG: 771
+GGCCAA: 590
+ATGCAT: 497
+TTAGGG: 619
+CGCGAT: 861
+ACGTAC: 744
+GCTAGC: 627
+
+Sequence Prevalence (SP)
+TATAAA: 118
+CGTACG: 120
+GGCCAA: 114
+ATGCAT: 114
+TTAGGG: 118
+CGCGAT: 120
+ACGTAC: 118
+GCTAGC: 120
+\end{lstlisting}
+
+\subsection{Comparison of the Results}
+
+Table~\ref{tab:verification} puts the five runs next to the output of a small sequential script that does the same analysis in a single loop without MPI. We also compared the saved output files of all runs with \texttt{diff}; they are byte-for-byte identical. So all three patterns, with every process count we tried, produce the same TMF and SP values.
+
+\begin{table}[h]
+\centering
+\small
+\setlength{\tabcolsep}{4.5pt}
+\caption{TMF / SP for each motif in every run.}
+\label{tab:verification}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+\textbf{Motif} & \textbf{Sequential} & \textbf{P1 ($n=5$)} & \textbf{P1 ($n=8$)} & \textbf{P2 ($n=4$)} & \textbf{P3 ($n=7$)} & \textbf{P3 ($n=10$)} & \textbf{Same?} \\
+\midrule
+\texttt{TATAAA} & 642 / 118 & 642 / 118 & 642 / 118 & 642 / 118 & 642 / 118 & 642 / 118 & Yes \\
+\texttt{CGTACG} & 771 / 120 & 771 / 120 & 771 / 120 & 771 / 120 & 771 / 120 & 771 / 120 & Yes \\
+\texttt{GGCCAA} & 590 / 114 & 590 / 114 & 590 / 114 & 590 / 114 & 590 / 114 & 590 / 114 & Yes \\
+\texttt{ATGCAT} & 497 / 114 & 497 / 114 & 497 / 114 & 497 / 114 & 497 / 114 & 497 / 114 & Yes \\
+\texttt{TTAGGG} & 619 / 118 & 619 / 118 & 619 / 118 & 619 / 118 & 619 / 118 & 619 / 118 & Yes \\
+\texttt{CGCGAT} & 861 / 120 & 861 / 120 & 861 / 120 & 861 / 120 & 861 / 120 & 861 / 120 & Yes \\
+\texttt{ACGTAC} & 744 / 118 & 744 / 118 & 744 / 118 & 744 / 118 & 744 / 118 & 744 / 118 & Yes \\
+\texttt{GCTAGC} & 627 / 120 & 627 / 120 & 627 / 120 & 627 / 120 & 627 / 120 & 627 / 120 & Yes \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Besides the required runs, we also ran Pattern \#1 with \texttt{-n 3} and \texttt{-n 130} (more workers than sequences) and Pattern \#3 with \texttt{-n 13}; these gave the same output as well. With a wrong process count (for example \texttt{-n 5} for Pattern \#2 or \texttt{-n 8} for Pattern \#3) the program prints an error and stops without hanging.
+
+\subsection{Running Time Observations}
+
+This part is not required, but we were curious how the three patterns compare. With the sample input a run takes only about 0.5 seconds, and most of that is starting the Python processes, so we could not see a real difference. We therefore made a larger test file in a separate folder by repeating the 120 sample sequences 20 times ($N = 2400$; the submitted input files were not changed) and measured the wall-clock time of each run, taking the best of three runs. For reference, the analysis functions alone, called in a plain loop without MPI, need about 3.3 seconds for this input.
+
+\begin{table}[h]
+\centering
+\small
+\caption{Wall-clock time for $N = 2400$ sequences (best of 3 runs, including process start-up).}
+\label{tab:timing}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Pattern} & \textbf{\texttt{-n}} & \textbf{Processes doing matching} & \textbf{Time (s)} \\
+\midrule
+\#1 Task Pool & 3 & 2 & 2.5 \\
+\#1 Task Pool & 5 & 4 & 1.9 \\
+\#1 Task Pool & 8 & 7 & 2.6 \\
+\#2 Linear Pipeline & 4 & 1 & 4.2 \\
+\#3 Parallel Pipelines & 7 & 2 & 3.3 \\
+\#3 Parallel Pipelines & 10 & 3 & 2.3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+    \item \textbf{Pattern \#2 is not faster than the sequential version.} Cleaning a sequence and adding up a vector are very cheap, while motif matching is almost all of the work. A pipeline can only run as fast as its slowest stage, so here the single Matcher sets the speed and the other two stages are idle most of the time. Overlapping the stages only helps when they take similar amounts of time.
+    \item \textbf{Pattern \#3 gets faster as pipelines are added}, because each extra pipeline brings one more Matcher. The cost is three processes per Matcher.
+    \item \textbf{Pattern \#1 was the fastest} (with 4 workers), since every worker except the Manager does the expensive matching and the work is balanced automatically. Going from 4 to 7 workers made it slower on our machine. Our explanation is that the M2 has only 4 performance cores: with 8 processes, some workers run on the slower efficiency cores, and the Manager also needs CPU time to answer more workers.
+\end{itemize}
+These numbers come from a single laptop and are only meant to show the general behaviour, not to be precise measurements.
+
+\newpage
+\section{Work Sharing}
+
+The work was divided between the two group members as follows:
+
+\begin{itemize}
+\raggedright
+    \item \textbf{Yiğit Sarp Avcı}:
+    \begin{itemize}[noitemsep]
+        \item Wrote the input reading functions (\texttt{load\_sequences}, \texttt{load\_motifs}), the \texttt{argparse} set-up and the process count check (\texttt{validate\_process\_count}).
+        \item Wrote the analysis functions: \texttt{preprocess\_sequence}, the sliding-window Hamming distance counter with early exit (\texttt{count\_motif\_matches}), \texttt{compute\_fingerprint\_vector} and \texttt{accumulate\_fingerprint}.
+        \item Implemented \textbf{Pattern \#1 (Dynamic Task Pool)}: the Manager's scheduling loop with \texttt{MPI.ANY\_SOURCE} and \texttt{MPI.Status}, and the worker loop with its stop handling.
+        \item Wrote the sequential reference script used for checking the results, did the running time measurements, and wrote the General Structure, Analysis, Pattern \#1 and Running Time sections of this report.
+    \end{itemize}
+
+    \item \textbf{Mehmet Doğukan Sungu}:
+    \begin{itemize}[noitemsep]
+        \item Wrote the splitting helpers (\texttt{split\_into\_chunks}, \texttt{partition\_into\_blocks}) and the three shared pipeline stage functions (\texttt{run\_preprocessor\_stage}, \texttt{run\_matcher\_stage}, \texttt{run\_aggregator\_stage}).
+        \item Implemented \textbf{Pattern \#2 (3-Stage Linear Pipeline)} and \textbf{Pattern \#3 (Multiple Independent Parallel Pipelines)}: the two-step data split, the round-robin sending of micro-chunks, passing \texttt{TAG\_STOP} down the pipelines, and merging the partial TMF and SP vectors.
+        \item Ran the tests for all patterns with different process counts (\texttt{-n} 3, 4, 5, 7, 8, 10, 13) and the edge cases, and compared all outputs.
+        \item Wrote the Pattern \#2, Pattern \#3, Main Challenges and Test Runs sections of this report and prepared the final PDF.
+    \end{itemize}
+\end{itemize}
+
+\end{document}

@@ -1,0 +1,25 @@
+# Python bytecode & cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# LaTeX temporary files
+report/*.aux
+report/*.log
+report/*.out
+report/*.synctex.gz
+report/*.toc
+report/*.fls
+report/*.fdb_latexmk
+
+# macOS & editor files
+.DS_Store
+._*
+*~
+*.swp
+.vscode/
+
+# Local course-submission artifacts (assignment handout and the graded archive)
+Project2.pdf
+*.zip
+[0-9][0-9][0-9][0-9][0-9][0-9][0-9]*_*
