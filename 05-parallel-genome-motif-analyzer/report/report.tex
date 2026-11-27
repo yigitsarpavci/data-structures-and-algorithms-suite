@@ -373,7 +373,7 @@ The work was divided between the two group members as follows:
 \raggedright
     \item \textbf{Yiğit Sarp Avcı}:
     \begin{itemize}[noitemsep]
-        \item Wrote the input reading functions (\texttt{load\_sequences}, \texttt{load\_motifs}), the \texttt{argparse} set-up and the process count check (\texttt{validate\_process\_count}).
+        \item Wrote the input reading functions (\texttt{load\_sequences}, \texttt{load\_motifs}), the output formatting (\texttt{format\_and\_print\_results}), the \texttt{argparse} set-up, the process count check (\texttt{validate\_process\_count}) and the entry point that dispatches to the selected pattern (\texttt{main}).
         \item Wrote the analysis functions: \texttt{preprocess\_sequence}, the sliding-window Hamming distance counter with early exit (\texttt{count\_motif\_matches}), \texttt{compute\_fingerprint\_vector} and \texttt{accumulate\_fingerprint}.
         \item Implemented \textbf{Pattern \#1 (Dynamic Task Pool)}: the Manager's scheduling loop with \texttt{MPI.ANY\_SOURCE} and \texttt{MPI.Status}, and the worker loop with its stop handling.
         \item Wrote the sequential reference script used for checking the results, did the running time measurements, and wrote the General Structure, Analysis, Pattern \#1 and Running Time sections of this report.
