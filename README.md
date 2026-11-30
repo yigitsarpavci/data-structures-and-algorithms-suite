@@ -4,7 +4,7 @@
 [![Security: CodeQL](https://img.shields.io/badge/security-CodeQL%20%7C%20Dependabot-success?logo=github)](https://github.com/yigitsarpavci/data-structures-and-algorithms-suite/security)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-Five algorithm projects in Java 17 and Python 3: Tarjan's strongly connected components on a network graph in O(V+E), a marketplace matching simulation on indexed max-heaps with O(log N) updates, an AST interpreter for a small functional language with switchable lexical and dynamic scoping, closed-form and probabilistic complexity bounds checked against exhaustive operation counts, and a parallel DNA motif search under three MPI communication patterns.
+Five algorithm projects in Java 17 and Python 3: a network analyzer with constrained multi-criteria Dijkstra routing and connectivity, articulation-point and bridge checks, a marketplace matching simulation on indexed max-heaps with O(log N) updates, an AST interpreter for a small functional language with switchable lexical and dynamic scoping, closed-form and probabilistic complexity bounds checked against exhaustive operation counts, and a parallel DNA motif search under three MPI communication patterns.
 
 ---
 
@@ -22,7 +22,7 @@ mpiexec -n 5 python3 05-parallel-genome-motif-analyzer/genom_analyzer.py --seq 0
 
 | Module | Core Problem Domain | Key Algorithm / Data Structure | Time / Space Complexity |
 |---|---|---|---|
-| **[01. Graph Network Analyzer](./01-graph-network-analyzer)** | Fault tolerance & single-point-of-failure detection in communication topologies | **Tarjan's Strongly Connected Components (SCC)**, DFS Articulation Points | **$O(V + E)$** Time · $O(V)$ Space |
+| **[01. Graph Network Analyzer](./01-graph-network-analyzer)** | Routing and failure analysis in a communication network | **Multi-criteria Dijkstra** (Pareto pruning), remove-and-recount articulation-point / bridge checks | **$O(V + E)$** per connectivity or failure query |
 | **[02. Dynamic Marketplace Allocator](./02-marketplace-matching-simulation)** | High-throughput freelance order matching under multi-factor constraints | **Custom Binary Max-Heap**, Open-Addressing Hash Tables, Top-$K$ Queries | **$O(\log N)$** Insertion/Extraction |
 | **[03. Functional Language Interpreter](./03-functional-language-interpreter)** | Custom functional language execution & scope evaluation | **AST Tree Traversal**, Dual Lexical/Dynamic Scoping, Closures | Recursive AST Evaluation |
 | **[04. Asymptotic Complexity Analyzer](./04-asymptotic-complexity-analyzer)** | Closed-form asymptotic & probabilistic complexity verification | **Exact Operation Counting**, Indicator RVs, Monte Carlo & $3^n$ Verification | **$\Theta(n \log n)$** Best · **$\Theta(n^2)$** Avg · **$\Theta(n^3)$** Worst |
@@ -33,11 +33,11 @@ mpiexec -n 5 python3 05-parallel-genome-motif-analyzer/genom_analyzer.py --seq 0
 ## Module Details
 
 ### 1. Graph Network Analyzer (`01-graph-network-analyzer`)
-- **Problem Statement:** Detect network partitions and vulnerable infrastructure routing bottlenecks without exhaustive path exploration.
+- **Problem Statement:** Answer routing and failure queries on a changing network of hosts and sealable links.
 - **Implementation:**
-  - Identifies bridge nodes and isolated clusters using **Tarjan's SCC algorithm** via DFS low-link discovery.
-  - Implements custom memory-optimized adjacency lists and visited bitsets, eliminating standard collection object overhead.
-  - Includes automated test harness with recursive and iterative traversal benchmarks.
+  - Finds the lowest-latency route under minimum-bandwidth and firewall-clearance constraints, with an optional per-hop penalty, using Dijkstra over Pareto-optimal (cost, hops) states on a custom heap.
+  - Counts components and detects cycles with an explicit-stack DFS; tests whether a host is an articulation point or a link is a bridge by removing it and recounting components with BFS.
+  - Uses custom array-based adjacency lists and hash maps; a Python runner compares output with four sample cases in CI.
 
 ### 2. Marketplace Matching Simulation (`02-marketplace-matching-simulation`)
 - **Problem Statement:** Dynamically match incoming service orders to optimal freelancers based on real-time composite score functions (skill compatibility, rating history, reliability, and burnout penalties).

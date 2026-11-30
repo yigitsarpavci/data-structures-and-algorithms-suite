@@ -2,7 +2,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Language: Java 17](https://img.shields.io/badge/Language-Java%2017-ED8B00?logo=openjdk&logoColor=white)](#technical-specifications)
-[![Algorithm: Tarjan SCC](https://img.shields.io/badge/Algorithm-Tarjan%20SCC%20%7C%20O(V%2BE)-brightgreen.svg)](#algorithmic-focus)
+[![Algorithm: Constrained Dijkstra](https://img.shields.io/badge/Algorithm-Constrained%20Dijkstra-brightgreen.svg)](#algorithmic-focus)
 [![Course: CMPE 250](https://img.shields.io/badge/Course-CMPE%20250%20Boğaziçi-purple.svg)](#overview)
 
 ## Table of Contents
@@ -25,26 +25,24 @@
 
 ## Algorithmic Focus
 
-The core of MatrixNet is built on linear-time graph connectivity and pathfinding analysis:
-- **Strongly Connected Components (SCC):** Implements **Tarjan's Algorithm** via DFS low-link discovery to identify isolated or mutually reachable network clusters.
-- **Articulation Points:** Detects critical bridge nodes whose failure would fragment the underlying communication network.
-- **Complexity Guarantee:** Engineered to process large-scale graphs with $V$ vertices and $E$ edges in optimal $O(V + E)$ linear time.
+- **Constrained routing:** Dijkstra over Pareto-optimal (cost, hop count) states finds the cheapest route that satisfies a minimum bandwidth and each link's firewall clearance, with an optional per-hop latency penalty and lexicographic tie-breaking.
+- **Connectivity:** An explicit-stack DFS counts connected components and detects cycles in the undirected network.
+- **Failure analysis:** To decide whether a host is an articulation point or a link is a bridge, it is removed and the components are recounted with BFS: $O(V + E)$ per query.
 
 ---
 
 ## Key Features
 
-- **Real-Time Topology Analysis:** Efficiently parses and evaluates dynamic network mutations.
-- **Connectivity Mapping:** Identifies structural bottlenecks and isolated subgraphs.
-- **Zero-Overhead Data Structures:** Uses custom adjacency lists, explicit traversal stacks, and bitsets to eliminate Java collection boxing and garbage collection pressure.
-- **Automated Validation:** Verified against an automated Python test runner (`tests/test_runner.py`).
+- **Dynamic network:** Hosts and links are added and links are sealed or unsealed while queries run; component results are cached until the network changes.
+- **Custom Data Structures:** Array-based adjacency lists, hand-written hash maps and a custom state heap for routing.
+- **Automated Validation:** A Python runner (`tests/test_runner.py`) compares output with sample cases; CI runs it.
 
 ---
 
 ## Technical Specifications
 
 - **Language:** Java 17
-- **Data Structures:** Custom Adjacency Lists, Explicit DFS Stacks, and Visited Bitsets.
+- **Data Structures:** Array-based adjacency lists, explicit DFS stack, BFS queue, custom hash maps and heap.
 - **Memory Optimization:** Reuses pre-allocated state arrays across queries to avoid heap fragmentation.
 
 ---
@@ -67,10 +65,11 @@ java -cp bin Main input.txt output.txt
 
 ## Testing
 
-Run the automated test suite against all reference input/output pairs:
+The runner expects the sources, `testcases/` and itself in one folder (this is what CI does):
 
 ```bash
-python3 tests/test_runner.py
+mkdir work && cp -r src/*.java tests/testcases tests/test_runner.py work/
+cd work && python3 test_runner.py
 ```
 
 ---
@@ -91,4 +90,4 @@ This project is licensed under the **MIT License**. See the [LICENSE](LICENSE) f
 
 *Developed by Yiğit Sarp Avcı*
 
-> **Note:** Stress-test inputs larger than 2 MB are not versioned to keep the repository light; `tests/test_runner.py` runs the remaining cases.
+> **Note:** Stress-test inputs larger than 2 MB are not versioned to keep the repository light; `tests/test_runner.py` runs the four included sample cases.
