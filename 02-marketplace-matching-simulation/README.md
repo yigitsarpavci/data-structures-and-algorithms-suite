@@ -3,9 +3,8 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Language: Java 17](https://img.shields.io/badge/Language-Java%2017-ED8B00?logo=openjdk&logoColor=white)](#tech-stack)
 [![Data Structures: Indexed Max-Heap](https://img.shields.io/badge/Data%20Structures-Indexed%20Max--Heap%20%7C%20O(log%20N)-brightgreen.svg)](#tech-stack)
-[![Course: CMPE 250](https://img.shields.io/badge/Course-CMPE%20250%20Boğaziçi-purple.svg)](#marketplace-matching-simulation-gigmatch-pro)
 
-A high-throughput freelance marketplace simulation and priority matching engine in **Java 17**, engineered to manage real-time interactions between customers and service providers. Developed for the **CMPE 250 (Data Structures and Algorithms)** curriculum at **Boğaziçi University**.
+A freelance marketplace simulation and priority matching engine in **Java 17** that processes a stream of customer and freelancer operations. Developed for the **CMPE 250 (Data Structures and Algorithms)** curriculum at **Boğaziçi University**.
 
 The platform models a multi-tier service marketplace where freelancers are ranked and matched dynamically using a composite scoring function incorporating skill profiles, historical ratings, cancellation reliability, and burnout penalties.
 
@@ -19,7 +18,7 @@ The platform models a multi-tier service marketplace where freelancers are ranke
 
 ### 2. Priority-Based Matching Engine
 - Freelancers partitioned into specialized service buckets (`ServiceBucket`).
-- Real-time top-$K$ candidate extraction using a custom **indexed binary max-heap** ($O(\log N)$ updates).
+- Top-$K$ candidate extraction using a custom **indexed binary max-heap** ($O(\log N)$ updates).
 - Composite score evaluation combining weighted service skill vectors, incremental rating averages, reliability ratios, and burnout state.
 
 ### 3. Freelancer Lifecycle & Customer Loyalty
@@ -61,9 +60,10 @@ This project is licensed under the **MIT License**. See the [LICENSE](LICENSE) f
 
 ## Related Projects
 
-- **[MatrixNet](../01-graph-network-analyzer)**: Network analyzer with constrained Dijkstra routing and connectivity/failure checks.
-- **[Aura](../03-functional-language-interpreter)**: Custom functional programming language interpreter with dual lexical and dynamic scoping.
-- **[Asymptotic-Complexity-Analyzer](../04-asymptotic-complexity-analyzer)**: Closed-form asymptotic and probabilistic complexity verification suite.
+- **[MatrixNet](../01-graph-network-analyzer)**: Network analyzer with constrained Dijkstra routing and connectivity and failure checks.
+- **[Aura](../03-functional-language-interpreter)**: Interpreter for a small functional language with switchable lexical and dynamic scoping.
+- **[Complexity Analyzer](../04-asymptotic-complexity-analyzer)**: Closed-form and probabilistic complexity bounds checked by exhaustive enumeration.
+- **[Parallel Genome Motif Analyzer](../05-parallel-genome-motif-analyzer)**: Approximate DNA motif search under three MPI communication patterns.
 
 ---
 

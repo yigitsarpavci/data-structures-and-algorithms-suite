@@ -3,7 +3,6 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Language: Python 3](https://img.shields.io/badge/Language-Python%203.8%2B-3776AB?logo=python&logoColor=white)](#installation--usage)
 [![Complexity: Θ(n log n) | Θ(n²) | Θ(n³)](https://img.shields.io/badge/Complexity-%CE%98(n%20log%20n)%20%7C%20%CE%98(n%C2%B2)%20%7C%20%CE%98(n%C2%B3)-brightgreen.svg)](#closed-form-bounds--asymptotic-complexity)
-[![Course: CMPE 300](https://img.shields.io/badge/Course-CMPE%20300%20Boğaziçi-purple.svg)](#overview)
 
 ## Table of Contents
 - [Overview](#overview)
@@ -57,7 +56,7 @@ Under Variant 2 ($p_a = p_b = p_c = \frac{1}{3}$, $d = 2$), indicator random var
 ## Empirical Verification & Benchmarking
 
 - **Exhaustive $3^n$ Verification (`--exhaustive`):** Enumerates all $3^n$ input strings for $1 \le n \le 9$ using exact rational arithmetic (`fractions.Fraction`), confirming that the empirical minimum, maximum, and probability-weighted mean match $B_k(n)$, $W_k(n)$, and $A_k(n)$ identically.
-- **Instrumental Counter & Monte Carlo Verification (`--verify`):** Validates best/worst-case inputs for $n \in \{1, 5, 10, 20, 40, 100\}$ with zero error and compares 2,000-trial random averages against $A_k(n)$ for $n \in \{10, 40, 100\}$.
+- **Instrumented Counter & Monte Carlo Verification (`--verify`):** Validates best/worst-case inputs for $n \in \{1, 5, 10, 20, 40, 100\}$ with zero error and compares 2,000-trial random averages against $A_k(n)$ for $n \in \{10, 40, 100\}$.
 - **Counter-Free Runtime Benchmarking:** Measures wall-clock execution across 15 input sizes ($n \in [1, 400]$), demonstrating empirical convergence to $\Theta(n \log n)$ best-case, $\Theta(n^2)$ average-case, and $\Theta(n^3)$ worst-case scaling.
 
 ---
@@ -73,7 +72,7 @@ Under Variant 2 ($p_a = p_b = p_c = \frac{1}{3}$, $d = 2$), indicator random var
 │   ├── brute_force_check.py     # Exhaustive 3^n exact rational verification (n = 1..9)
 │   └── make_report_assets.py    # Matplotlib figure generator for theoretical vs. empirical plots
 └── report/
-    ├── report.pdf               # 8-page technical report with formal proofs and tables
+    ├── report.pdf               # 10-page technical report with formal proofs and tables
     ├── report.tex               # LaTeX source of the technical report
     └── figures/                 # Generated vector plots (case4.pdf, times.pdf, ratio.pdf, theory4.pdf)
 ```
@@ -106,7 +105,7 @@ python3 complexity_analyzer.py --exhaustive
 
 ## Full Technical Report
 
-The complete 8-page technical report—containing formal inductive/monotonicity proofs, exact closed-form derivations, operation-count verification tables, and log-log scaling plots—is available at [`report/report.pdf`](report/report.pdf).
+The complete 10-page technical report—containing formal inductive/monotonicity proofs, exact closed-form derivations, operation-count verification tables, and log-log scaling plots—is available at [`report/report.pdf`](report/report.pdf).
 
 ---
 
@@ -118,10 +117,10 @@ This project is licensed under the **MIT License**. See the [LICENSE](LICENSE) f
 
 ## Related Projects
 
-- **[MatrixNet](../01-graph-network-analyzer)**: Network analyzer with constrained Dijkstra routing and connectivity/failure checks.
-- **[GigMatch-Pro](../02-marketplace-matching-simulation)**: Dynamic freelance marketplace allocator powered by indexed binary max-heaps.
-- **[Aura](../03-functional-language-interpreter)**: Custom functional programming language interpreter with dual lexical and dynamic scoping.
-- **[Parallel Genome Motif Analyzer](../05-parallel-genome-motif-analyzer)**: DNA motif search under three MPI communication patterns (task pool, linear and parallel pipelines).
+- **[MatrixNet](../01-graph-network-analyzer)**: Network analyzer with constrained Dijkstra routing and connectivity and failure checks.
+- **[GigMatch-Pro](../02-marketplace-matching-simulation)**: Freelance marketplace allocator built on indexed binary max-heaps and open-addressing hash tables.
+- **[Aura](../03-functional-language-interpreter)**: Interpreter for a small functional language with switchable lexical and dynamic scoping.
+- **[Parallel Genome Motif Analyzer](../05-parallel-genome-motif-analyzer)**: Approximate DNA motif search under three MPI communication patterns.
 
 ---
 

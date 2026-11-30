@@ -3,7 +3,6 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Language: Java 17](https://img.shields.io/badge/Language-Java%2017-ED8B00?logo=openjdk&logoColor=white)](#technical-specifications)
 [![Algorithm: Constrained Dijkstra](https://img.shields.io/badge/Algorithm-Constrained%20Dijkstra-brightgreen.svg)](#algorithmic-focus)
-[![Course: CMPE 250](https://img.shields.io/badge/Course-CMPE%20250%20Boğaziçi-purple.svg)](#overview)
 
 ## Table of Contents
 - [Overview](#overview)
@@ -19,7 +18,7 @@
 
 ## Overview
 
-**MatrixNet** is a graph-theory-based network topology analysis engine developed for the **CMPE 250 (Data Structures and Algorithms)** curriculum at **Boğaziçi University**. It simulates a mission-critical communication network where operators must identify single points of failure, isolate disconnected clusters, and optimize routing across dynamic graph topologies.
+**MatrixNet** is a graph-theory-based network topology analysis engine developed for the **CMPE 250 (Data Structures and Algorithms)** curriculum at **Boğaziçi University**. It simulates a changing communication network in which an operator looks for single points of failure and disconnected clusters and routes traffic around sealed links.
 
 ---
 
@@ -43,7 +42,7 @@
 
 - **Language:** Java 17
 - **Data Structures:** Array-based adjacency lists, explicit DFS stack, BFS queue, custom hash maps and heap.
-- **Memory Optimization:** Reuses pre-allocated state arrays across queries to avoid heap fragmentation.
+- **Memory:** Reuses pre-allocated state arrays across queries to limit per-query allocations.
 
 ---
 
@@ -82,9 +81,10 @@ This project is licensed under the **MIT License**. See the [LICENSE](LICENSE) f
 
 ## Related Projects
 
-- **[GigMatch-Pro](../02-marketplace-matching-simulation)**: Dynamic freelance marketplace allocator powered by indexed binary max-heaps and open-addressing hash tables.
-- **[Aura](../03-functional-language-interpreter)**: Custom functional programming language interpreter with dual lexical and dynamic scoping.
-- **[Asymptotic-Complexity-Analyzer](../04-asymptotic-complexity-analyzer)**: Closed-form asymptotic and probabilistic complexity verification suite.
+- **[GigMatch-Pro](../02-marketplace-matching-simulation)**: Freelance marketplace allocator built on indexed binary max-heaps and open-addressing hash tables.
+- **[Aura](../03-functional-language-interpreter)**: Interpreter for a small functional language with switchable lexical and dynamic scoping.
+- **[Complexity Analyzer](../04-asymptotic-complexity-analyzer)**: Closed-form and probabilistic complexity bounds checked by exhaustive enumeration.
+- **[Parallel Genome Motif Analyzer](../05-parallel-genome-motif-analyzer)**: Approximate DNA motif search under three MPI communication patterns.
 
 ---
 

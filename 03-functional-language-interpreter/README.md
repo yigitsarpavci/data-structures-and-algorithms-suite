@@ -3,18 +3,17 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Language: Python 3](https://img.shields.io/badge/Language-Python%203.8%2B-3776AB?logo=python&logoColor=white)](#key-features)
 [![Architecture: AST Interpreter](https://img.shields.io/badge/Architecture-AST%20%7C%20Dual%20Scoping-brightgreen.svg)](#key-features)
-[![Course: CMPE 260](https://img.shields.io/badge/Course-CMPE%20260%20Boğaziçi-purple.svg)](#functional-language-interpreter-aura)
 
-**Aura** is a lightweight, zero-dependency interpreter for a custom-designed functional programming language, built as part of the **CMPE 260 (Principles of Programming Languages)** curriculum at **Boğaziçi University**.
+**Aura** is a zero-dependency interpreter for a custom-designed functional programming language, built as part of the **CMPE 260 (Principles of Programming Languages)** curriculum at **Boğaziçi University**.
 
 ---
 
 ## Key Features
 
 - **First-Class Functions & Closures:** Native support for anonymous lambdas, lexical closures, and higher-order function composition.
-- **Rich Type System:** Supports arbitrary-precision integers, booleans, strings, and nested dynamic lists.
+- **Type System:** Supports arbitrary-precision integers, booleans, strings, and nested dynamic lists.
 - **Dual Scoping Engine:** Toggleable runtime environment resolution between lexical (`--scope static`) and dynamic (`--scope dynamic`) scoping.
-- **Hardened Runtime Diagnostics:** Strict type checking, line/column coordinate error reporting, and recursion depth guards.
+- **Runtime Diagnostics:** Strict type checking, errors reported with line and column numbers, and recursion depth guards.
 - **Pure Python Core:** Zero external library dependencies.
 
 ---
@@ -91,9 +90,10 @@ This project is licensed under the **MIT License**. See the [LICENSE](LICENSE) f
 
 ## Related Projects
 
-- **[MatrixNet](../01-graph-network-analyzer)**: Network analyzer with constrained Dijkstra routing and connectivity/failure checks.
-- **[GigMatch-Pro](../02-marketplace-matching-simulation)**: Dynamic freelance marketplace allocator powered by indexed binary max-heaps.
-- **[Asymptotic-Complexity-Analyzer](../04-asymptotic-complexity-analyzer)**: Closed-form asymptotic and probabilistic complexity verification suite.
+- **[MatrixNet](../01-graph-network-analyzer)**: Network analyzer with constrained Dijkstra routing and connectivity and failure checks.
+- **[GigMatch-Pro](../02-marketplace-matching-simulation)**: Freelance marketplace allocator built on indexed binary max-heaps and open-addressing hash tables.
+- **[Complexity Analyzer](../04-asymptotic-complexity-analyzer)**: Closed-form and probabilistic complexity bounds checked by exhaustive enumeration.
+- **[Parallel Genome Motif Analyzer](../05-parallel-genome-motif-analyzer)**: Approximate DNA motif search under three MPI communication patterns.
 
 ---
 

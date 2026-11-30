@@ -4,7 +4,7 @@
 [![Security: CodeQL](https://img.shields.io/badge/security-CodeQL%20%7C%20Dependabot-success?logo=github)](https://github.com/yigitsarpavci/data-structures-and-algorithms-suite/security)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-Five algorithm projects in Java 17 and Python 3: a network analyzer with constrained multi-criteria Dijkstra routing and connectivity, articulation-point and bridge checks, a marketplace matching simulation on indexed max-heaps with O(log N) updates, an AST interpreter for a small functional language with switchable lexical and dynamic scoping, closed-form and probabilistic complexity bounds checked against exhaustive operation counts, and a parallel DNA motif search under three MPI communication patterns.
+Five algorithm projects in Java 17 and Python 3: graph routing and failure analysis, a heap-based marketplace allocator, an interpreter for a small functional language, verified complexity analysis, and parallel DNA motif search with MPI.
 
 ---
 
@@ -23,7 +23,7 @@ mpiexec -n 5 python3 05-parallel-genome-motif-analyzer/genom_analyzer.py --seq 0
 | Module | Core Problem Domain | Key Algorithm / Data Structure | Time / Space Complexity |
 |---|---|---|---|
 | **[01. Graph Network Analyzer](./01-graph-network-analyzer)** | Routing and failure analysis in a communication network | **Multi-criteria Dijkstra** (Pareto pruning), remove-and-recount articulation-point / bridge checks | **$O(V + E)$** per connectivity or failure query |
-| **[02. Dynamic Marketplace Allocator](./02-marketplace-matching-simulation)** | High-throughput freelance order matching under multi-factor constraints | **Custom Binary Max-Heap**, Open-Addressing Hash Tables, Top-$K$ Queries | **$O(\log N)$** Insertion/Extraction |
+| **[02. Dynamic Marketplace Allocator](./02-marketplace-matching-simulation)** | Freelancer-to-order matching by a multi-factor composite score | **Custom Binary Max-Heap**, Open-Addressing Hash Tables, Top-$K$ Queries | **$O(\log N)$** Insertion/Extraction |
 | **[03. Functional Language Interpreter](./03-functional-language-interpreter)** | Custom functional language execution & scope evaluation | **AST Tree Traversal**, Dual Lexical/Dynamic Scoping, Closures | Recursive AST Evaluation |
 | **[04. Asymptotic Complexity Analyzer](./04-asymptotic-complexity-analyzer)** | Closed-form asymptotic & probabilistic complexity verification | **Exact Operation Counting**, Indicator RVs, Monte Carlo & $3^n$ Verification | **$\Theta(n \log n)$** Best · **$\Theta(n^2)$** Avg · **$\Theta(n^3)$** Worst |
 | **[05. Parallel Genome Motif Analyzer](./05-parallel-genome-motif-analyzer)** | Approximate DNA motif search across many organisms with MPI | **Dynamic Task Pool**, **3-Stage Pipeline**, **Parallel Pipelines** (blocking point-to-point only) | $O(\lvert S \rvert \cdot L)$ per motif · 1.7× faster with 4 workers |
@@ -47,9 +47,9 @@ mpiexec -n 5 python3 05-parallel-genome-motif-analyzer/genom_analyzer.py --seq 0
   - Encapsulates blacklist rules, service-tier categorization, and top-$K$ candidate queries.
 
 ### 3. Functional Language Interpreter (`03-functional-language-interpreter`)
-- **Problem Statement:** Build a hardened interpreter for a custom-designed functional programming language supporting first-class functions, closures, dynamic lists, and dual scoping mechanics.
+- **Problem Statement:** Build an interpreter for a custom-designed functional programming language supporting first-class functions, closures, dynamic lists, and dual scoping mechanics.
 - **Implementation:**
-  - Implements recursive Abstract Syntax Tree (AST) evaluation with strict coordinate-based runtime error diagnostics.
+  - Implements recursive Abstract Syntax Tree (AST) evaluation with errors reported by line and column.
   - Features toggleable lexical (static) and dynamic scoping resolution via isolated environment chains.
   - Includes recursion depth guards, test suites, and zero external runtime dependencies.
 
@@ -61,7 +61,7 @@ mpiexec -n 5 python3 05-parallel-genome-motif-analyzer/genom_analyzer.py --seq 0
   - Benchmarks counter-free wall-clock execution across $n \in [1, 400]$, confirming $\Theta(n \log n)$ best-case, $\Theta(n^2)$ average-case, and $\Theta(n^3)$ worst-case scaling.
 
 ### 5. Parallel Genome Motif Analyzer (`05-parallel-genome-motif-analyzer`)
-- **Problem Statement:** Clean noisy DNA strings and count motif occurrences with at most one mismatch, reporting per-motif total frequency and prevalence, under three MPI communication patterns that use only blocking `send`/`recv`.
+- **Problem Statement:** Clean noisy DNA strings and count motif occurrences with at most one mismatch, reporting per-motif total frequency and prevalence, under three MPI communication patterns that use only blocking `send`/`recv`. A two-person course project with Mehmet Doğukan Sungu.
 - **Implementation:**
   - **Dynamic task pool** (`ANY_SOURCE` + `MPI.Status`), a **3-stage pipeline** (preprocess → match → aggregate) and **independent parallel pipelines** with two-level data partitioning and round-robin dispatch.
   - Deadlock-free shutdown through per-worker `STOP` tags and sentinels that travel down each pipeline; all patterns share the same analysis functions.
@@ -71,7 +71,7 @@ mpiexec -n 5 python3 05-parallel-genome-motif-analyzer/genom_analyzer.py --seq 0
 
 ## Build & Execution
 
-Modules 01–02 compile using standard Java (JDK 17+); Modules 03–05 run on Python 3.8+ (module 05 also needs an MPI implementation and `mpi4py`):
+Modules 01–02 compile with standard Java (JDK 17+) and read your own input file (module 01 has sample inputs under `tests/testcases/inputs/`). Modules 03–05 run on Python 3.8+; module 05 also needs an MPI implementation and `mpi4py`.
 
 ```bash
 # Clone the repository
