@@ -71,6 +71,8 @@ mkdir work && cp -r src/*.java tests/testcases tests/test_runner.py work/
 cd work && python3 test_runner.py
 ```
 
+> **Note:** Stress-test inputs larger than 2 MB are not versioned to keep the repository light; `tests/test_runner.py` runs the four included sample cases.
+
 ---
 
 ## License
@@ -89,5 +91,3 @@ This project is licensed under the **MIT License**. See the [LICENSE](LICENSE) f
 ---
 
 *Developed by Yiğit Sarp Avcı*
-
-> **Note:** Stress-test inputs larger than 2 MB are not versioned to keep the repository light; `tests/test_runner.py` runs the four included sample cases.

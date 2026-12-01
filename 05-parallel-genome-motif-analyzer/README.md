@@ -146,7 +146,7 @@ GCTAGC: 120
 
 ## Full Technical Report
 
-The 9-page report, with the design of each pattern, the deadlock argument, all test runs and the running-time discussion, is in [`report/report.pdf`](report/report.pdf).
+The 8-page report, with the design of each pattern, the deadlock argument, all test runs and the running-time discussion, is in [`report/report.pdf`](report/report.pdf).
 
 ---
 
