@@ -9,7 +9,7 @@
 - [Analysis Pipeline](#analysis-pipeline)
 - [Communication Patterns](#communication-patterns)
 - [Verification & Running Time](#verification--running-time)
-- [Design Decisions](#design-decisions)
+- [Design Decisions & Limitations](#design-decisions--limitations)
 - [Project Structure](#project-structure)
 - [Installation & Usage](#installation--usage)
 - [Full Technical Report](#full-technical-report)
@@ -71,7 +71,7 @@ Wall-clock time for the sample sequences repeated 20 times ($N = 2400$), best of
 
 ---
 
-## Design Decisions
+## Design Decisions & Limitations
 
 - **Analysis separate from communication:** the three patterns call the same analysis functions, so any disagreement between patterns can only come from the communication code. The stage functions are shared by Patterns 2 and 3.
 - **Manager does both splits in Pattern 3:** the specification says each stage receives a micro-chunk from the previous stage, and for the Preprocessor that is the Manager.
