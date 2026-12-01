@@ -23,7 +23,7 @@ report/*.fdb_latexmk
 .vscode/
 
 # Archived local course & submission artifacts
-2023400210.py
+solution_submission.py
 ReadMe.txt
 Cmpe300_Project1.pdf
 submission/
