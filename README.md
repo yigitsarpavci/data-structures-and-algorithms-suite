@@ -61,7 +61,7 @@ mpiexec -n 5 python3 05-parallel-genome-motif-analyzer/genom_analyzer.py --seq 0
   - Benchmarks counter-free wall-clock execution across $n \in [1, 400]$, confirming $\Theta(n \log n)$ best-case, $\Theta(n^2)$ average-case, and $\Theta(n^3)$ worst-case scaling.
 
 ### 5. Parallel Genome Motif Analyzer (`05-parallel-genome-motif-analyzer`)
-- **Problem Statement:** Clean noisy DNA strings and count motif occurrences with at most one mismatch, reporting per-motif total frequency and prevalence, under three MPI communication patterns that use only blocking `send`/`recv`. A two-person course project with Mehmet Doğukan Sungu.
+- **Problem Statement:** Clean noisy DNA strings and count motif occurrences with at most one mismatch, reporting per-motif total frequency and prevalence, under three MPI communication patterns that use only blocking `send`/`recv`.
 - **Implementation:**
   - **Dynamic task pool** (`ANY_SOURCE` + `MPI.Status`), a **3-stage pipeline** (preprocess → match → aggregate) and **independent parallel pipelines** with two-level data partitioning and round-robin dispatch.
   - Deadlock-free shutdown through per-worker `STOP` tags and sentinels that travel down each pipeline; all patterns share the same analysis functions.

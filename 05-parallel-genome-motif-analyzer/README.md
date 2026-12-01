@@ -9,7 +9,7 @@
 - [Analysis Pipeline](#analysis-pipeline)
 - [Communication Patterns](#communication-patterns)
 - [Verification & Running Time](#verification--running-time)
-- [Design Decisions & Limitations](#design-decisions--limitations)
+- [Design Decisions](#design-decisions)
 - [Project Structure](#project-structure)
 - [Installation & Usage](#installation--usage)
 - [Full Technical Report](#full-technical-report)
@@ -20,7 +20,7 @@
 
 ## Overview
 
-A parallel DNA motif search written with **mpi4py** for the **CMPE 300 (Analysis of Algorithms)** course at **Boğaziçi University**, as a pair project with Mehmet Doğukan Sungu.
+A parallel DNA motif search written with **mpi4py** for the **CMPE 300 (Analysis of Algorithms)** course at **Boğaziçi University**.
 
 The program cleans raw DNA sequences, counts approximate occurrences of each target motif (Hamming distance $\le 1$) and reports two metrics per motif: the **Total Motif Frequency** (sum of matches over all organisms) and the **Sequence Prevalence** (number of organisms with at least one match). The same analysis runs under three MPI communication patterns, built only from blocking point-to-point `send`/`recv` and `MPI.Status`: no collectives and no non-blocking calls.
 
@@ -71,7 +71,7 @@ Wall-clock time for the sample sequences repeated 20 times ($N = 2400$), best of
 
 ---
 
-## Design Decisions & Limitations
+## Design Decisions
 
 - **Analysis separate from communication:** the three patterns call the same analysis functions, so any disagreement between patterns can only come from the communication code. The stage functions are shared by Patterns 2 and 3.
 - **Manager does both splits in Pattern 3:** the specification says each stage receives a micro-chunk from the previous stage, and for the Preprocessor that is the Manager.
@@ -92,7 +92,7 @@ Wall-clock time for the sample sequences repeated 20 times ($N = 2400$), best of
 ├── tools/
 │   └── verify_patterns.py   # Sequential cross-check for all patterns and an optional timing run
 └── report/
-    ├── report.pdf           # 9-page report: design, test runs, running time, work sharing
+    ├── report.pdf           # 8-page report: design, test runs and running time
     └── report.tex           # LaTeX source of the report
 ```
 
@@ -165,4 +165,4 @@ This project is licensed under the **MIT License**. See the [LICENSE](LICENSE) f
 
 ---
 
-*Developed by Yiğit Sarp Avcı and Mehmet Doğukan Sungu*
+*Developed by Yiğit Sarp Avcı*

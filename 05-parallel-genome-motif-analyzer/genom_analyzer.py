@@ -1,7 +1,7 @@
 """
 Parallel Genome Motif Analyzer (MPI)
 Course: CMPE 300 - Analysis of Algorithms (Boğaziçi University)
-Authors: Yiğit Sarp Avcı, Mehmet Doğukan Sungu
+Author: Yiğit Sarp Avcı
 
 Description:
     Reads raw DNA sequences and target motifs, cleans every sequence, counts

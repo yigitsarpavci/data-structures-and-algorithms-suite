@@ -36,8 +36,7 @@
     \large Project 2: MPI-Based Parallel Genome Analysis Algorithm
 }
 \author{
-    Yiğit Sarp Avcı \and
-    Mehmet Doğukan Sungu
+    Yiğit Sarp Avcı
 }
 \date{December 2026}
 
@@ -365,27 +364,4 @@ This part is not required, but we were curious how the three patterns compare. W
 These numbers come from a single laptop and are only meant to show the general behaviour, not to be precise measurements.
 
 \newpage
-\section{Work Sharing}
-
-The work was divided between the two group members as follows:
-
-\begin{itemize}
-\raggedright
-    \item \textbf{Yiğit Sarp Avcı}:
-    \begin{itemize}[noitemsep]
-        \item Wrote the input reading functions (\texttt{load\_sequences}, \texttt{load\_motifs}), the output formatting (\texttt{format\_and\_print\_results}), the \texttt{argparse} set-up, the process count check (\texttt{validate\_process\_count}) and the entry point that dispatches to the selected pattern (\texttt{main}).
-        \item Wrote the analysis functions: \texttt{preprocess\_sequence}, the sliding-window Hamming distance counter with early exit (\texttt{count\_motif\_matches}), \texttt{compute\_fingerprint\_vector} and \texttt{accumulate\_fingerprint}.
-        \item Implemented \textbf{Pattern \#1 (Dynamic Task Pool)}: the Manager's scheduling loop with \texttt{MPI.ANY\_SOURCE} and \texttt{MPI.Status}, and the worker loop with its stop handling.
-        \item Wrote the sequential reference script used for checking the results, did the running time measurements, and wrote the General Structure, Analysis, Pattern \#1 and Running Time sections of this report.
-    \end{itemize}
-
-    \item \textbf{Mehmet Doğukan Sungu}:
-    \begin{itemize}[noitemsep]
-        \item Wrote the splitting helpers (\texttt{split\_into\_chunks}, \texttt{partition\_into\_blocks}) and the three shared pipeline stage functions (\texttt{run\_preprocessor\_stage}, \texttt{run\_matcher\_stage}, \texttt{run\_aggregator\_stage}).
-        \item Implemented \textbf{Pattern \#2 (3-Stage Linear Pipeline)} and \textbf{Pattern \#3 (Multiple Independent Parallel Pipelines)}: the two-step data split, the round-robin sending of micro-chunks, passing \texttt{TAG\_STOP} down the pipelines, and merging the partial TMF and SP vectors.
-        \item Ran the tests for all patterns with different process counts (\texttt{-n} 3, 4, 5, 7, 8, 10, 13) and the edge cases, and compared all outputs.
-        \item Wrote the Pattern \#2, Pattern \#3, Main Challenges and Test Runs sections of this report and prepared the final PDF.
-    \end{itemize}
-\end{itemize}
-
 \end{document}
