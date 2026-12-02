@@ -81,12 +81,12 @@ cd data-structures-and-algorithms-suite
 # 1. Compile & run Graph Network Analyzer
 cd 01-graph-network-analyzer
 javac src/*.java -d bin
-java -cp bin Main input.txt output.txt
+java -cp bin Main tests/testcases/inputs/type2_1_small.txt output.txt
 
 # 2. Compile & run Marketplace Matching Simulation
 cd ../02-marketplace-matching-simulation
 javac src/*.java -d bin
-java -cp bin Main input.txt output.txt
+java -cp bin Main tests/sample_input.txt output.txt
 
 # 3. Run Functional Language Interpreter
 cd ../03-functional-language-interpreter

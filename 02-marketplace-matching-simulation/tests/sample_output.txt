@@ -1,0 +1,15 @@
+registered customer C1
+registered customer C2
+registered freelancer F1
+registered freelancer F2
+registered freelancer F3
+available freelancers for paint (top 2):
+F2 - composite: 8051, price: 100, rating: 5.0
+F1 - composite: 7815, price: 120, rating: 5.0
+auto-employed best freelancer: F2 for customer C1
+C2 employed F3 for web_dev
+F3 completed job for C2 with rating 5
+F3: web_dev, price: 300, rating: 5.0, completed: 1, cancelled: 0, skills: (92,85,81,70,61), available: yes, burnout: no
+C2: total spent: $300, loyalty tier: BRONZE, blacklisted freelancer count: 0, total employment count: 1
+month complete
+C2: total spent: $300, loyalty tier: BRONZE, blacklisted freelancer count: 0, total employment count: 1

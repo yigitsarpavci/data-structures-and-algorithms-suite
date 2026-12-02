@@ -6,7 +6,7 @@ PASSED=0
 FAILED=0
 TOTAL=0
 
-echo "Running CMPE 260 Interpreter Tests..."
+echo "Running interpreter tests..."
 echo "--------------------------------------"
 
 # Function to run a test

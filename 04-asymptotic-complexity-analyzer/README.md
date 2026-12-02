@@ -42,7 +42,7 @@ Operation counts are tracked across four basic-operation sets:
 
 ## Closed-Form Bounds & Asymptotic Complexity
 
-Under Variant 2 ($p_a = p_b = p_c = \frac{1}{3}$, $d = 2$), indicator random variables yield the expected prefix state $E[s_i] = 1 - \left(\frac{2}{3}\right)^i$ and cumulative expectation $S(n) = \sum_{i=0}^{n-1} E[s_i] = n - 3\left(1 - \left(\frac{2}{3}\right)^n\right)$, with $h = \lfloor n / 2 \rfloor$:
+For the analyzed parameter set (Variant 2: $p_a = p_b = p_c = \frac{1}{3}$, $d = 2$), indicator random variables yield the expected prefix state $E[s_i] = 1 - \left(\frac{2}{3}\right)^i$ and cumulative expectation $S(n) = \sum_{i=0}^{n-1} E[s_i] = n - 3\left(1 - \left(\frac{2}{3}\right)^n\right)$, with $h = \lfloor n / 2 \rfloor$:
 
 | Set | Best Case $B_k(n)$ | Worst Case $W_k(n)$ | Average Case $A_k(n)$ | Asymptotic $(B, W, A)$ |
 | :---: | :--- | :--- | :--- | :---: |

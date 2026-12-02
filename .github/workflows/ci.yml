@@ -40,6 +40,10 @@ jobs:
             mkdir -p "build/$m"
             javac -Xlint:all -d "build/$m" "$m"/src/*.java
           done
+      - name: Sample run matches expected output
+        run: |
+          java -cp build/02-marketplace-matching-simulation Main 02-marketplace-matching-simulation/tests/sample_input.txt out02.txt
+          diff out02.txt 02-marketplace-matching-simulation/tests/sample_output.txt
 
   interpreter:
     name: 03 Functional language interpreter (25 tests)

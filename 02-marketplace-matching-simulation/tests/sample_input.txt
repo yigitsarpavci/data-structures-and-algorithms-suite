@@ -1,0 +1,12 @@
+register_customer C1
+register_customer C2
+register_freelancer F1 paint 120 80 60 50 40 70
+register_freelancer F2 paint 100 70 75 60 55 65
+register_freelancer F3 web_dev 300 90 85 80 70 60
+request_job C1 paint 2
+employ_freelancer C2 F3
+complete_and_rate F3 5
+query_freelancer F3
+query_customer C2
+simulate_month
+query_customer C2

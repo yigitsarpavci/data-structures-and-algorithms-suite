@@ -57,7 +57,7 @@ cd data-structures-and-algorithms-suite/01-graph-network-analyzer
 javac src/*.java -d bin
 
 # Run the network analyzer
-java -cp bin Main input.txt output.txt
+java -cp bin Main tests/testcases/inputs/type2_1_small.txt output.txt
 ```
 
 ---

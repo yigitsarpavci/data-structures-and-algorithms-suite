@@ -47,8 +47,25 @@ cd data-structures-and-algorithms-suite/02-marketplace-matching-simulation
 
 # Compile and run
 javac src/*.java -d bin
-java -cp bin Main input.txt output.txt
+java -cp bin Main tests/sample_input.txt output.txt
+diff output.txt tests/sample_output.txt   # no output means it matches
 ```
+
+### Input format
+
+One command per line, for example:
+
+```
+register_customer C1
+register_freelancer F1 paint 120 80 60 50 40 70   # id, service, price, 5 skill scores (0–100)
+request_job C1 paint 2                             # customer, service, top-K to list
+employ_freelancer C1 F1
+complete_and_rate F1 5
+simulate_month
+query_freelancer F1
+```
+
+Other commands: `cancel_by_customer`, `cancel_by_freelancer`, `blacklist`, `unblacklist`, `change_service`, `query_customer`, `update_skill`. Services: `paint`, `web_dev`, `graphic_design`, `data_entry`, `tutoring`, `cleaning`, `writing`, `photography`, `plumbing`, `electrical`.
 
 ---
 
