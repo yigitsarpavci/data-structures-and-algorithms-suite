@@ -107,12 +107,4 @@ python3 tools/verify_patterns.py --oversubscribe
 
 ## License
 
-This repository is licensed under the **MIT License**. See the [LICENSE](LICENSE) file for details.
-
----
-
-## Author
-
-**Yiğit Sarp Avcı**  
-Computer Engineering Student @ Boğaziçi University  
-[GitHub Profile](https://github.com/yigitsarpavci) · [LinkedIn](https://www.linkedin.com/in/yigitsarpavci)
+[MIT](LICENSE) · Yiğit Sarp Avcı · [GitHub](https://github.com/yigitsarpavci) · [LinkedIn](https://www.linkedin.com/in/yigitsarpavci)
