@@ -571,22 +571,34 @@ def run_pattern_3(comm, rank, size, seq_path, motifs_path):
 # ---------------------------------------------------------------------------
 
 def parse_arguments():
-    """Parse required command-line flags using argparse."""
+    """
+    Parse required command-line flags using argparse.
+
+    The specification's flag table writes the flags with one dash (-seq,
+    -motifs, -pattern), while its example command uses two dashes (--seq,
+    --motifs, --pattern), so both spellings are accepted.
+    """
     parser = argparse.ArgumentParser(
         description="MPI-Based Parallel Genome Analysis Algorithm"
     )
     parser.add_argument(
         "--seq",
+        "-seq",
+        dest="seq",
         required=True,
         help="Path to the DNA sequences file (sequences.txt)",
     )
     parser.add_argument(
         "--motifs",
+        "-motifs",
+        dest="motifs",
         required=True,
         help="Path to the target motifs file (motifs.txt)",
     )
     parser.add_argument(
         "--pattern",
+        "-pattern",
+        dest="pattern",
         required=True,
         type=int,
         choices=[1, 2, 3],

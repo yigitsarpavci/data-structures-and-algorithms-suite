@@ -60,7 +60,7 @@ Keeping the analysis code separate from the MPI code was useful: the analysis fu
 
 For communication we only use what the specification allows: \texttt{comm.Get\_rank()}, \texttt{comm.Get\_size()}, \texttt{comm.send(...)} (\texttt{MPI\_Send}), \texttt{comm.recv(...)} (\texttt{MPI\_Recv}) and \texttt{MPI.Status()}, together with the \texttt{MPI.ANY\_SOURCE} and \texttt{MPI.ANY\_TAG} wildcards. There are no collective calls (\texttt{bcast}, \texttt{scatter}, \texttt{gather}, \texttt{reduce}, \texttt{barrier}) and no non-blocking calls (\texttt{isend}, \texttt{irecv}) in the program. Even the motif list, which every worker needs, is sent to each worker one by one with \texttt{comm.send}.
 
-The command line is parsed with \texttt{argparse}. \texttt{--seq}, \texttt{--motifs} and \texttt{--pattern} are all required, and \texttt{--pattern} only accepts \texttt{1}, \texttt{2} or \texttt{3}. After parsing, every rank checks the process count:
+The command line is parsed with \texttt{argparse}. \texttt{--seq}, \texttt{--motifs} and \texttt{--pattern} are all required, and \texttt{--pattern} only accepts \texttt{1}, \texttt{2} or \texttt{3}. The specification's flag table writes the flags with one dash and its example command with two, so both spellings (\texttt{-seq} and \texttt{--seq}, and so on) are accepted. After parsing, every rank checks the process count:
 \begin{itemize}[noitemsep]
     \item Pattern \#1 needs $P \ge 3$ (one Manager and at least two Workers),
     \item Pattern \#2 needs exactly $P = 4$ (one Manager and three pipeline stages),
