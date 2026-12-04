@@ -52,7 +52,7 @@ Termination works without any collective: in Pattern 1 the Manager sends exactly
 
 ## Verification & Running Time
 
-`tools/verify_patterns.py` runs every pattern with several process counts (including more workers than sequences and four pipelines) and compares the output byte-for-byte with an independently written sequential implementation. CI runs it on every push.
+`tools/verify_patterns.py` runs every pattern with several process counts (including more workers than sequences and four pipelines) and compares the output byte-for-byte with an independently written sequential implementation. CI runs it on pushes to `main` and on pull requests.
 
 Wall-clock time for the sample sequences repeated 20 times ($N = 2400$), best of three runs on an Apple M2 (4 performance + 4 efficiency cores). The analysis functions alone in a plain loop take about 3.3 s:
 
