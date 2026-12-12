@@ -76,3 +76,14 @@ jobs:
           python -m pip install mpi4py
       - run: python tools/verify_patterns.py --oversubscribe
         working-directory: 05-parallel-genome-motif-analyzer
+
+  sat-solvers:
+    name: 06 3-SAT solvers (cross-check against exhaustive search)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: python tools/verify_solvers.py
+        working-directory: 06-randomized-3sat-solvers

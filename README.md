@@ -4,7 +4,7 @@
 [![Security: CodeQL](https://img.shields.io/badge/security-CodeQL%20%7C%20Dependabot-success?logo=github)](https://github.com/yigitsarpavci/data-structures-and-algorithms-suite/security)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-Five algorithm projects in Java 17 and Python 3: graph routing and failure analysis, a heap-based marketplace allocator, an interpreter for a small functional language, verified complexity analysis, and parallel DNA motif search with MPI.
+Six algorithm projects in Java 17 and Python 3: graph routing and failure analysis, a heap-based marketplace allocator, an interpreter for a small functional language, verified complexity analysis, parallel DNA motif search with MPI, and randomized 3-SAT solvers.
 
 ---
 
@@ -14,6 +14,7 @@ Five algorithm projects in Java 17 and Python 3: graph routing and failure analy
 python3 03-functional-language-interpreter/interpreter.py 03-functional-language-interpreter/examples/recursion.txt --scope static
 python3 04-asymptotic-complexity-analyzer/complexity_analyzer.py --verify
 mpiexec -n 5 python3 05-parallel-genome-motif-analyzer/genom_analyzer.py --seq 05-parallel-genome-motif-analyzer/sequences.txt --motifs 05-parallel-genome-motif-analyzer/motifs.txt --pattern 1
+python3 06-randomized-3sat-solvers/tools/verify_solvers.py
 ```
 
 ---
@@ -27,6 +28,7 @@ mpiexec -n 5 python3 05-parallel-genome-motif-analyzer/genom_analyzer.py --seq 0
 | **[03. Functional Language Interpreter](./03-functional-language-interpreter)** | Custom functional language execution & scope evaluation | **AST Tree Traversal**, Dual Lexical/Dynamic Scoping, Closures | Recursive AST Evaluation |
 | **[04. Asymptotic Complexity Analyzer](./04-asymptotic-complexity-analyzer)** | Closed-form asymptotic & probabilistic complexity verification | **Exact Operation Counting**, Indicator RVs, Monte Carlo & $3^n$ Verification | **$\Theta(n \log n)$** Best · **$\Theta(n^2)$** Avg · **$\Theta(n^3)$** Worst |
 | **[05. Parallel Genome Motif Analyzer](./05-parallel-genome-motif-analyzer)** | Approximate DNA motif search across many organisms with MPI | **Dynamic Task Pool**, **3-Stage Pipeline**, **Parallel Pipelines** (blocking point-to-point only) | $O(\lvert S \rvert \cdot L)$ per motif · 1.7× faster with 4 workers |
+| **[06. Randomized 3-SAT Solvers](./06-randomized-3sat-solvers)** | Exact vs. randomized satisfiability and the phase transition | **Backtracking**, **Schöning's Random Walk** (Las Vegas and Monte Carlo) | $O(1)$ unsatisfied-clause pick · exponential overall |
 
 ---
 
@@ -67,11 +69,18 @@ mpiexec -n 5 python3 05-parallel-genome-motif-analyzer/genom_analyzer.py --seq 0
   - Deadlock-free shutdown through per-worker `STOP` tags and sentinels that travel down each pipeline; all patterns share the same analysis functions.
   - A cross-check tool compares every pattern and process count byte-for-byte with an independent sequential implementation (run in CI); timing shows why the linear pipeline is bound by its Matcher stage.
 
+### 6. Randomized 3-SAT Solvers (`06-randomized-3sat-solvers`)
+- **Problem Statement:** Decide whether a 3-CNF formula is satisfiable, exactly and with random search, and compare the work each approach needs.
+- **Implementation:**
+  - Backtracking with per-variable clause lists, and Schöning's random walk as a **Las Vegas** and a **Monte Carlo** solver with incrementally maintained unsatisfied clauses.
+  - Seeded, repeatable experiments show the phase transition and a Monte Carlo error that falls from 73% to 0.6%, close to the predicted curve.
+  - A cross-check against exhaustive search on 200 random formulas runs in CI.
+
 ---
 
 ## Build & Execution
 
-Modules 01–02 compile with standard Java (JDK 17+) and read your own input file (module 01 has sample inputs under `tests/testcases/inputs/`). Modules 03–05 run on Python 3.8+; module 05 also needs an MPI implementation and `mpi4py`.
+Modules 01–02 compile with standard Java (JDK 17+) and read your own input file (module 01 has sample inputs under `tests/testcases/inputs/`). Modules 03–05 run on Python 3.8+ and module 06 on Python 3.10+; module 05 also needs an MPI implementation and `mpi4py`.
 
 ```bash
 # Clone the repository
@@ -101,6 +110,10 @@ python3 complexity_analyzer.py --count aabcbba
 cd ../05-parallel-genome-motif-analyzer
 mpiexec -n 5 python3 genom_analyzer.py --seq sequences.txt --motifs motifs.txt --pattern 1
 python3 tools/verify_patterns.py --oversubscribe
+
+# 6. Run the 3-SAT solvers' cross-check
+cd ../06-randomized-3sat-solvers
+python3 tools/verify_solvers.py
 ```
 
 ---
