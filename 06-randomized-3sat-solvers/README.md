@@ -38,6 +38,12 @@ Measured by `experiments.py` on the 1,400 formulas from `tools/generate_instance
 
 ---
 
+## Full Technical Report
+
+The [report](report/report.pdf) covers the data structures, the analysis of each solver, the three experiments and when to use which solver. Its figures were measured on the course's formula set, so they differ slightly from the numbers above, which come from the generated formulas.
+
+---
+
 ## Project Structure
 
 ```text
@@ -47,7 +53,8 @@ Measured by `experiments.py` on the 1,400 formulas from `tools/generate_instance
 ├── tools/
 │   ├── generate_instances.py # Seeded random 3-CNF formulas
 │   └── verify_solvers.py     # Cross-check against exhaustive search (run in CI)
-└── results/                  # Plots
+├── results/                  # Plots
+└── report/report.pdf         # Design, analysis and experiments
 ```
 
 ---
